@@ -6,31 +6,38 @@
     <title>生命靈數緣分配對器</title>
     <style>
         body {
-            font-family: sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #121212;
             color: #e0e0e0;
-            padding: 20px;
-            max-width: 600px;
+            padding: 15px;
+            max-width: 500px;
             margin: 0 auto;
         }
-        h2 { color: #ffffff; text-align: center; }
+        h2, h3 { color: #ffffff; text-align: center; margin-bottom: 15px; }
+        h3 { margin-top: 30px; border-top: 1px dashed #444; padding-top: 20px; }
         .card {
             background-color: #1e1e1e;
-            padding: 20px;
+            padding: 15px;
             border-radius: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             border: 1px solid #333;
         }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
         .form-group {
-            margin-bottom: 15px;
+            flex: 1;
+            margin-bottom: 12px;
         }
         label {
             display: block;
             margin-bottom: 5px;
             color: #aaa;
-            font-size: 14px;
+            font-size: 13px;
         }
-        input {
+        input, select {
             width: 100%;
             padding: 10px;
             background-color: #2d2d2d;
@@ -38,7 +45,7 @@
             color: #fff;
             border-radius: 4px;
             box-sizing: border-box;
-            font-size: 16px;
+            font-size: 15px;
         }
         button {
             width: 100%;
@@ -46,21 +53,25 @@
             background-color: #007bff;
             border: none;
             color: white;
-            font-size: 16px;
+            font-size: 15px;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
         }
+        button.btn-search { background-color: #28a745; }
         button:hover { opacity: 0.9; }
+        
+        /* 修正重點：確保結果方塊具備明顯的樣式與動態展開能力 */
         .result-box {
             background-color: #252525;
             padding: 15px;
             border-left: 4px solid #007bff;
             margin-top: 15px;
             line-height: 1.8;
+            border-radius: 0 4px 4px 0;
         }
         .relation-highlight {
-            font-size: 24px;
+            font-size: 22px;
             color: #ffc107;
             font-weight: bold;
             text-align: center;
@@ -70,6 +81,37 @@
             border-radius: 4px;
             border: 1px solid #ffc107;
         }
+        
+        .year-section {
+            margin-top: 15px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+        .year-title {
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 8px;
+        }
+        .date-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 6px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .date-item {
+            background-color: #2a2a2a;
+            padding: 6px 2px;
+            text-align: center;
+            border-radius: 4px;
+            border: 1px solid #3a3a3a;
+        }
+        .tag {
+            font-size: 11px;
+            color: #ffc107;
+            display: block;
+            margin-top: 2px;
+        }
     </style>
 </head>
 <body>
@@ -77,26 +119,52 @@
 <h2>🔮 生命靈數緣分配對器</h2>
 
 <div class="card">
-    <div class="form-group">
-        <label>你的生日 (YYYYMMDD)</label>
-        <input type="number" id="myBirth" value="20100420">
-    </div>
-    <div class="form-group">
-        <label>對方生日 (YYYYMMDD)</label>
-        <input type="number" id="pairBirth" value="20080120">
+    <div class="form-row">
+        <div class="form-group">
+            <label>你的生日 (YYYYMMDD)</label>
+            <input type="number" id="myBirth" value="20100420">
+        </div>
+        <div class="form-group">
+            <label>對方生日 (YYYYMMDD)</label>
+            <input type="number" id="pairBirth" value="20080120">
+        </div>
     </div>
     <button onclick="calculatePair()">精確計算兩人關係</button>
     
-    <div id="pairResult" class="result-box">
-        <strong>你的生日靈數：</strong> 9 <br>
-        <strong>對方生日靈數：</strong> 4 <br>
-        <strong>緣分加總數字：</strong> 9 + 4 = <strong>4</strong>
-        <div class="relation-highlight">宿世關係：主僕</div>
+    <div id="pairResultDisplay"></div>
+</div>
+
+<h3>🔍 擴大搜尋特定關係生日</h3>
+<div class="card">
+    <div class="form-row">
+        <div class="form-group">
+            <label>基準生日</label>
+            <input type="number" id="baseBirth" value="20100420">
+        </div>
+        <div class="form-group">
+            <label>年份範圍 (±幾年)</label>
+            <input type="number" id="yearRange" value="3">
+        </div>
     </div>
+    <div class="form-group">
+        <label>想搜尋的目標緣分關係</label>
+        <select id="targetNum">
+            <option value="2">2 = 夫妻</option>
+            <option value="3">3 = 朋友</option>
+            <option value="4">4 = 主僕</option>
+            <option value="5">5 = 格格和護衛</option>
+            <option value="6">6 = 戀人</option>
+            <option value="7">7 = 師徒</option>
+            <option value="8">8 = 老闆與下屬</option>
+            <option value="9">9 = 仇人</option>
+        </select>
+    </div>
+    <button class="btn-search" onclick="searchDates()">開始範圍搜尋</button>
+    
+    <div id="searchResultDisplay"></div>
 </div>
 
 <script>
-// 定義所有數字對應的關係表
 var relationMap = {
     1: "獨立關係 (原圖未定義 1)",
     2: "夫妻",
@@ -126,6 +194,7 @@ function getSingleNum(numStr) {
     return sum;
 }
 
+// 功能一：計算兩人關係
 function calculatePair() {
     var myBirth = document.getElementById('myBirth').value.trim();
     var pairBirth = document.getElementById('pairBirth').value.trim();
@@ -138,19 +207,76 @@ function calculatePair() {
     var myNum = getSingleNum(myBirth);
     var pairNum = getSingleNum(pairBirth);
     
-    // 計算兩人的緣分數字（依據原圖：兩人靈數相加後再拆分至個位數）
+    // 依據截圖中說明的規則：男爆加與女爆加結果再相加
     var finalNum = getSingleNum((myNum + pairNum).toString());
+    var relationStr = relationMap[finalNum] || "未定義關係 (" + finalNum + ")";
     
-    // 撈取關係文字
-    var relationStr = relationMap[finalNum] || "未定義的數字 (" + finalNum + ")";
-    
-    // 強制將結果渲染到網頁畫面上
-    var resultBox = document.getElementById('pairResult');
-    resultBox.innerHTML = 
+    // 直接動態塞入全新的完整 DOM 結構，徹底消除不顯示或卡死的問題
+    var container = document.getElementById('pairResultDisplay');
+    container.innerHTML = 
+        '<div class="result-box">' +
         '<strong>你的生日靈數：</strong> ' + myNum + ' <br>' +
         '<strong>對方生日靈數：</strong> ' + pairNum + ' <br>' +
         '<strong>緣分加總數字：</strong> ' + myNum + ' + ' + pairNum + ' = <strong>' + finalNum + '</strong>' +
-        '<div class="relation-highlight">宿世關係：' + relationStr + '</div>';
+        '<div class="relation-highlight">宿世關係：' + relationStr + '</div>' +
+        '</div>';
+}
+
+// 功能二：範圍搜尋
+function searchDates() {
+    var baseBirthInput = document.getElementById('baseBirth').value.trim();
+    var yearRange = parseInt(document.getElementById('yearRange').value) || 0;
+    var targetNum = parseInt(document.getElementById('targetNum').value) || 2;
+    
+    if (baseBirthInput.length !== 8) {
+        alert("請輸入正確的 8 碼生日格式！");
+        return;
+    }
+    
+    var baseNum = getSingleNum(baseBirthInput);
+    var baseYear = parseInt(baseBirthInput.substring(0, 4));
+    var startYear = baseYear - yearRange;
+    var endYear = baseYear + yearRange;
+    
+    var summaryHtml = '<div style="font-size:13px; color:#aaa; margin-top:15px; margin-bottom:10px;">' +
+                      '基準靈數: ' + baseNum + ' | 範圍: ' + startYear + '~' + endYear + '年 | 目標: ' + targetNum + '=' + relationMap[targetNum] + '</div>';
+    
+    var htmlOutput = "";
+    var totalCount = 0;
+    
+    for (var y = startYear; y <= endYear; y++) {
+        var yearDates = [];
+        for (var m = 1; m <= 12; m++) {
+            var daysInMonth = new Date(y, m, 0).getDate();
+            for (var d = 1; d <= daysInMonth; d++) {
+                var mStr = m < 10 ? '0' + m : '' + m;
+                var dStr = d < 10 ? '0' + d : '' + d;
+                var fullDateStr = y + mStr + dStr;
+                
+                var targetBirthNum = getSingleNum(fullDateStr);
+                if (getSingleNum((baseNum + targetBirthNum).toString()) === targetNum) {
+                    yearDates.push(fullDateStr);
+                    totalCount++;
+                }
+            }
+        }
+        
+        if (yearDates.length > 0) {
+            htmlOutput += '<div class="year-section">';
+            htmlOutput += '<div class="year-title">📅 ' + y + ' 年 (共 ' + yearDates.length + ' 天)</div>';
+            htmlOutput += '<div class="date-list">';
+            for(var k=0; k<yearDates.length; k++) {
+                htmlOutput += '<div class="date-item">' + yearDates[k] + '<span class="tag">' + relationMap[targetNum] + '</span></div>';
+            }
+            htmlOutput += '</div></div>';
+        }
+    }
+    
+    if(totalCount === 0) {
+        htmlOutput = "<p style='color:#ff4444; margin-top:15px;'>在此範圍內找不到符合條件的日期。</p>";
+    }
+    
+    document.getElementById('searchResultDisplay').innerHTML = summaryHtml + htmlOutput;
 }
 </script>
 </body>
