@@ -431,12 +431,29 @@
 
     let wrongQuestions = [];
 
+    // 自動隨機打亂選擇題選項順序的機制
+    function shuffleOptions() {
+        const groups = document.querySelectorAll('.options-group');
+        groups.forEach(group => {
+            const labels = Array.from(group.querySelectorAll('.option-label'));
+            // 費雪-葉茲隨機置換演算法 (Fisher-Yates Shuffle)
+            for (let i = labels.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [labels[i], labels[j]] = [labels[j], labels[i]];
+            }
+            // 清空原本的內容並重新依隨機順序放入
+            group.innerHTML = '';
+            labels.forEach(label => group.appendChild(label));
+        });
+    }
+
     // 密碼驗證
     function verifyPassword() {
         const pw = document.getElementById('quizPassword').value;
         if (pw === '970120-981103') {
             document.getElementById('authScreen').style.display = 'none';
             document.getElementById('quizScreen').style.display = 'block';
+            shuffleOptions(); // 驗證成功進入考卷時，執行打亂選項
         } else {
             alert('密碼錯誤，拒絕存取！');
         }
@@ -511,7 +528,7 @@
         }
     }
 
-    // 錯題重測機制
+    // 錯題重測機制（智慧大題標題隱藏機制版）
     function prepareRetry() {
         // 先隱藏所有的題目
         const allQuestions = document.querySelectorAll('.question');
@@ -528,6 +545,27 @@
                 item.block.style.display = 'block';
                 item.block.classList.remove('wrong-active', 'correct-active');
                 item.block.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+            }
+        });
+
+        // 智慧大題標題隱藏機制：遍歷所有大題標題，若下方沒有任何可見的錯題，就把該大題標題隱藏
+        const sections = document.querySelectorAll('.section-title');
+        sections.forEach(section => {
+            let nextEl = section.nextElementSibling;
+            let hasVisibleQuestion = false;
+            
+            while (nextEl && !nextEl.classList.contains('section-title') && !nextEl.classList.contains('action-container')) {
+                if (nextEl.classList.contains('question') && nextEl.style.display !== 'none') {
+                    hasVisibleQuestion = true;
+                    break;
+                }
+                nextEl = nextEl.nextElementSibling;
+            }
+            
+            if (!hasVisibleQuestion) {
+                section.style.display = 'none';
+            } else {
+                section.style.display = 'block';
             }
         });
 
