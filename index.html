@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>保密條款電子協議 (NDA) - Garena HCT 程式設計招聘網</title>
+    <title>保密與非競業線上電子協議 (NDA) - Garena HCT 程式設計招聘網</title>
+    <!-- 引入 html2pdf.js 套件以實現線上轉 PDF 下載 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
-            --primary-color: #e61c24; /* Garena 紅色系 */
+            --primary-color: #e61c24;
             --primary-hover: #cc1219;
             --bg-color: #0f1217;
             --card-bg: #181d24;
@@ -22,7 +24,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             line-height: 1.6;
@@ -70,51 +72,99 @@
             font-size: 15px;
         }
 
-        .parties-info p:last-child {
-            margin-bottom: 0;
-        }
-
-        .contract-body {
-            height: 350px;
-            overflow-y: auto;
-            border: 1px solid var(--border-color);
-            padding: 20px;
-            background-color: #12151b;
+        /* 供 PDF 列印導出的專用樣式區域 */
+        #pdf-content {
+            background-color: #ffffff;
+            color: #2d3748;
+            padding: 30px;
             border-radius: 6px;
             margin-bottom: 25px;
-            font-size: 14px;
         }
 
-        .contract-body h3 {
-            color: #ffffff;
-            margin: 15px 0 8px 0;
-            font-size: 16px;
-        }
-
-        .contract-body h3:first-child {
-            margin-top: 0;
-        }
-
-        .contract-body p, .contract-body ol {
-            color: #c0c9d4;
-            margin-bottom: 10px;
-            padding-left: 20px;
-        }
-
-        .signature-section {
-            border-top: 1px solid var(--border-color);
-            padding-top: 20px;
-        }
-
-        .form-group {
+        .pdf-header {
+            border-bottom: 3px solid #e61c24;
+            padding-bottom: 10px;
             margin-bottom: 20px;
         }
 
-        .form-group label {
-            display: block;
+        .pdf-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a202c;
+        }
+
+        .pdf-subtitle {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .contract-text {
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .contract-text h3 {
+            font-size: 15px;
+            color: #1a202c;
+            border-left: 4px solid #e61c24;
+            padding-left: 8px;
+            margin: 15px 0 8px 0;
+        }
+
+        .contract-text ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .sig-block {
+            margin-top: 30px;
+            border: 1px solid #cbd5e0;
+            padding: 15px;
+            border-radius: 4px;
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .sig-col {
+            width: 48%;
+        }
+
+        .sig-col h4 {
+            color: #2b6cb0;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
             margin-bottom: 8px;
-            font-weight: 500;
-            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .sig-col p {
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .sig-image-box {
+            height: 60px;
+            border: 1px dashed #cbd5e0;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fff;
+        }
+
+        .sig-image-box img {
+            max-height: 50px;
+            max-width: 100%;
+        }
+
+        /* 簽名板區塊 */
+        .signature-section {
+            background-color: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
         }
 
         .canvas-container {
@@ -122,6 +172,7 @@
             border-radius: 6px;
             background-color: #ffffff;
             position: relative;
+            margin-top: 10px;
         }
 
         canvas {
@@ -151,10 +202,6 @@
             margin-bottom: 20px;
         }
 
-        .checkbox-group input {
-            margin-top: 4px;
-        }
-
         .btn-submit {
             width: 100%;
             background-color: var(--primary-color);
@@ -166,6 +213,10 @@
             border-radius: 6px;
             cursor: pointer;
             transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
 
         .btn-submit:hover {
@@ -175,12 +226,6 @@
         .btn-submit:disabled {
             background-color: #555;
             cursor: not-allowed;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-            }
         }
     </style>
 </head>
@@ -192,58 +237,81 @@
         <p>Garena HCT 程式設計招聘網</p>
     </div>
 
-    <div class="parties-info">
-        <p><strong>委託方（甲方）：</strong> Garena HCT 程式設計招聘網</p>
-        <p><strong>受託工程師（乙方）：</strong> 張永旭 先生/女士</p>
-    </div>
+    <!-- 合約正式內容（同時作為 PDF 導出目標） -->
+    <div id="pdf-content">
+        <div class="pdf-header">
+            <div style="font-size: 10px; color: #e61c24; font-weight: bold; letter-spacing: 1px;">GARENA HCT RECRUITMENT</div>
+            <div class="pdf-title">保密與非競業正式電子協議</div>
+            <div class="pdf-subtitle">文件編號：NDA-2026-HCT-0809 • 機密文件</div>
+        </div>
 
-    <!-- 合約內容內滾動區域 -->
-    <div class="contract-body">
-        <p>鑑於乙方（張永旭）於應徵或受託服務期間，將會接觸或知悉甲方（Garena HCT 程式設計招聘網）之商業秘密、技術數據、程式碼及其他機密資訊，雙方同意簽訂本電子保密協議，並約定條款如下：</p>
+        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; font-size: 12px; margin-bottom: 15px; border-radius: 4px;">
+            <p><strong>立合約書人（甲方）：</strong> Garena HCT 程式設計招聘網</p>
+            <p><strong>立合約書人（乙方）：</strong> 張永旭 先生/女士（受聘工程師）</p>
+        </div>
 
-        <h3>第一條：機密資訊之定義</h3>
-        <p>本協議所稱「機密資訊」，係指甲方未公開之所有商業、技術、財務、營運相關資訊。包括但不限於：</p>
-        <ol>
-            <li><strong>軟體與技術資訊：</strong> 原始碼（Source Code）、系統架構、資料庫結構、API 文件、測試資料、UI/UX 設計圖及系統漏洞報告。</li>
-            <li><strong>商業與業務資訊：</strong> 客戶名單、合作對象、專案藍圖、行銷計劃及營運數據。</li>
-        </ol>
+        <div class="contract-text">
+            <p>鑑於乙方（張永旭）於應徵試作或受託服務期間，將會接觸或知悉甲方（Garena HCT 程式設計招聘網）之商業秘密、技術數據、程式碼及其他機密資訊，雙方同意簽訂本電子保密協議，條款如下：</p>
 
-        <h3>第二條：保密義務與限制</h3>
-        <ol>
-            <li>乙方僅得於為甲方執行職務或測試評估之目的內使用機密資訊，不得為自己或任何第三方之利益，擅自重製、洩漏、交付或公開。</li>
-            <li>乙方不得企圖超越授權存取權限，亦不得隨意複製或透過個人儲存裝置（如 USB、個人雲端）傳遞甲方之機密資訊。</li>
-            <li>乙方承諾不將任何含甲方智慧財產或程式碼之內容，上傳至未授權之公用平臺或未經許可之 AI 工具。</li>
-        </ol>
+            <h3>第一條：機密資訊之定義與範圍</h3>
+            <p>本協議所稱「機密資訊」，係指甲方未公開之所有商業、技術、財務、營運相關資訊。包括原始碼（Source Code）、系統架構、API 文件、測試數據、UI/UX 設計圖及客戶名單等。</p>
 
-        <h3>第三條：智慧財產權歸屬</h3>
-        <p>乙方於應徵試作或受託期間，利用甲方資源或執行任務所開發、衍生之所有程式碼、技術成果及相關智慧財產權，均歸甲方所有。</p>
+            <h3>第二條：保密義務與安全規範</h3>
+            <ol>
+                <li>乙方僅得於為甲方執行職務或評估測試之目的內使用機密資訊，不得擅自重製、洩漏或公開。</li>
+                <li>乙方不得企圖超越授權存取範圍，亦不得隨意拷貝或透過個人儲存裝置傳遞機密資料。</li>
+                <li>未經甲方書面同意，乙方嚴禁將任何專案資料或程式碼上傳至公用 AI 輔助平臺（如 ChatGPT、GitHub Copilot 等）。</li>
+            </ol>
 
-        <h3>第四條：保密期限與違約責任</h3>
-        <ol>
-            <li><strong>保密期限：</strong> 本協議自線上簽署日起生效，於雙方合作結束後繼續有效 3 年（核心演算法保密至公開為止）。</li>
-            <li><strong>違約賠償：</strong> 若乙方違反本協議，除應立即停止違約行為外，應支付懲罰性違約金並賠償甲方因此受有之相關損失（含法律訴訟費用）。</li>
-        </ol>
+            <h3>第三條：智慧財產權歸屬</h3>
+            <p>乙方於應徵試作或受託期間，利用甲方資源或執行任務所開發、衍生之所有程式碼、技術成果及相關智慧財產權，均完全歸**甲方所有**。</p>
 
-        <h3>第五條：電子簽署效力</h3>
-        <p>本協議採電子方式簽署，依《電子簽章法》規定與書面簽署具同等法律效力。系統將記錄簽署時之時間戳記與 IP 位址。</p>
-    </div>
+            <h3>第四條：保密期限與違約責任</h3>
+            <p>保密義務自線上簽署日起生效，於雙方合作結束後繼續有效 <strong>3 年</strong>。若乙方違反本協議，應支付懲罰性違約金並賠償甲方因此受有之相關損失。</p>
+        </div>
 
-    <!-- 簽署表單區塊 -->
-    <form id="ndaForm">
-        <div class="form-group">
-            <label>電子簽名（請於下方框內使用滑鼠或觸控手寫簽名）：</label>
-            <div class="canvas-container">
-                <canvas id="signaturePad"></canvas>
-                <button type="button" class="btn-clear" id="btnClear">重簽</button>
+        <!-- 簽名紀錄呈現區（簽名後會同步渲染至此處） -->
+        <div class="sig-block">
+            <div class="sig-col">
+                <h4>甲方（委託/招聘單位）</h4>
+                <p><strong>單位：</strong>Garena HCT 程式設計招聘網</p>
+                <p><strong>蓋印：</strong></p>
+                <div class="sig-image-box" style="color: #e61c24; font-weight: bold; font-size: 11px;">
+                    [ Garena HCT 線上合約章 ]
+                </div>
+                <p><strong>日期：</strong>2026 年 08 月 09 日</p>
+            </div>
+            <div class="sig-col">
+                <h4>乙方（受聘工程師）</h4>
+                <p><strong>姓名：</strong>張永旭</p>
+                <p><strong>手寫電子簽名：</strong></p>
+                <div class="sig-image-box" id="pdfSigBox">
+                    <span style="color: #a0aec0; font-size: 11px;">(等待簽署)</span>
+                </div>
+                <p><strong>簽署時間：</strong><span id="pdfSigTime">尚未簽署</span></p>
             </div>
         </div>
+    </div>
 
+    <!-- 線上簽名表單 -->
+    <div class="signature-section">
+        <label>請於下方手寫簽名框簽署「張永旭」：</label>
+        <div class="canvas-container">
+            <canvas id="signaturePad"></canvas>
+            <button type="button" class="btn-clear" id="btnClear">重簽</button>
+        </div>
+    </div>
+
+    <form id="ndaForm">
         <div class="checkbox-group">
             <input type="checkbox" id="agreeCheck" required>
-            <label for="agreeCheck">本人（張永旭）已審閱並完全同意上述「保密與非競業線上電子協議」之全部條款。</label>
+            <label for="agreeCheck">本人（張永旭）已審閱並完全同意上述條款，並確認上述簽名為本人親簽。</label>
         </div>
 
-        <button type="submit" class="btn-submit" id="btnSubmit" disabled>完成線上協議簽署</button>
+        <button type="submit" class="btn-submit" id="btnSubmit" disabled>
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            完成簽署並下載正式 PDF 合約
+        </button>
     </form>
 </div>
 
@@ -254,16 +322,17 @@
     const btnClear = document.getElementById('btnClear');
     const agreeCheck = document.getElementById('agreeCheck');
     const btnSubmit = document.getElementById('btnSubmit');
+    const pdfSigBox = document.getElementById('pdfSigBox');
+    const pdfSigTime = document.getElementById('pdfSigTime');
 
     let isDrawing = false;
     let hasSigned = false;
 
-    // 調整 Canvas 解析度適應視網膜螢幕與寬度
     function resizeCanvas() {
         const rect = canvas.getBoundingClientRect();
         canvas.width = rect.width;
         canvas.height = rect.height;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.strokeStyle = '#000000';
     }
@@ -280,6 +349,7 @@
         isDrawing = false;
         ctx.beginPath();
         validateForm();
+        updateSigToPDF();
     }
 
     function draw(e) {
@@ -295,41 +365,61 @@
         ctx.moveTo(clientX - rect.left, clientY - rect.top);
 
         hasSigned = true;
-        validateForm();
     }
 
-    // 滑鼠事件
+    // 事件監聽
     canvas.addEventListener('mousedown', startDrawing);
     canvas.addEventListener('mouseup', stopDrawing);
     canvas.addEventListener('mousemove', draw);
 
-    // 觸控事件 (適用手機/平板)
     canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); });
     canvas.addEventListener('touchend', stopDrawing);
     canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
 
-    // 清除簽名
     btnClear.addEventListener('click', () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         hasSigned = false;
+        pdfSigBox.innerHTML = '<span style="color: #a0aec0; font-size: 11px;">(等待簽署)</span>';
+        pdfSigTime.innerText = '尚未簽署';
         validateForm();
     });
 
-    // 表單驗證
     function validateForm() {
         btnSubmit.disabled = !(agreeCheck.checked && hasSigned);
     }
 
     agreeCheck.addEventListener('change', validateForm);
 
-    // 送出表單
+    // 同步簽名檔與簽署時間至 PDF 預覽區
+    function updateSigToPDF() {
+        if (hasSigned) {
+            const sigData = canvas.toDataURL('image/png');
+            pdfSigBox.innerHTML = `<img src="${sigData}">`;
+            
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            pdfSigTime.innerText = timeStr;
+        }
+    }
+
+    // 表單提交：將合約內容轉成 PDF 並自動觸發瀏覽器下載
     document.getElementById('ndaForm').addEventListener('submit', (e) => {
         e.preventDefault();
         
-        const signatureData = canvas.toDataURL('image/png');
+        const element = document.getElementById('pdf-content');
         
-        alert('電子保密合約簽署成功！\n受託人：張永旭\n委託單位：Garena HCT程式設計招聘網');
-        console.log('簽署影像 DataURL:', signatureData);
+        const opt = {
+            margin:       10,
+            filename:     'Garena_HCT_保密條款協議_張永旭.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // 執行下載 PDF
+        html2pdf().set(opt).from(element).save().then(() => {
+            alert('保密合約已成功簽署並導出 PDF 下載！');
+        });
     });
 </script>
 
