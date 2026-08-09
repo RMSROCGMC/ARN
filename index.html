@@ -3,580 +3,334 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>英文句型練習 L5-L6 數位線上考卷</title>
+    <title>保密條款電子協議 (NDA) - Garena HCT 程式設計招聘網</title>
     <style>
-        body {
-            font-family: "Times New Roman", Times, "Noto Sans TC", "Microsoft JhengHei", serif;
-            background-color: #f0f2f5;
-            color: #111;
-            margin: 0;
-            padding: 40px 20px;
+        :root {
+            --primary-color: #e61c24; /* Garena 紅色系 */
+            --primary-hover: #cc1219;
+            --bg-color: #0f1217;
+            --card-bg: #181d24;
+            --text-color: #e1e6ed;
+            --text-muted: #8c9ba5;
+            --border-color: #2a323d;
         }
 
-        /* 試卷主體樣式 (PDF 紙本質感) */
-        #quizScreen {
-            max-width: 820px;
-            background: #fff;
-            margin: 0 auto;
-            padding: 50px 60px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .parties-info {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+        }
+
+        .parties-info p {
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        .parties-info p:last-child {
+            margin-bottom: 0;
+        }
+
+        .contract-body {
+            height: 350px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            background-color: #12151b;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .contract-body h3 {
+            color: #ffffff;
+            margin: 15px 0 8px 0;
+            font-size: 16px;
+        }
+
+        .contract-body h3:first-child {
+            margin-top: 0;
+        }
+
+        .contract-body p, .contract-body ol {
+            color: #c0c9d4;
+            margin-bottom: 10px;
+            padding-left: 20px;
+        }
+
+        .signature-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .canvas-container {
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            background-color: #ffffff;
             position: relative;
         }
-        .paper-header {
-            text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #000;
-            padding-bottom: 15px;
+
+        canvas {
+            width: 100%;
+            height: 150px;
+            display: block;
+            cursor: crosshair;
         }
-        .paper-header h1 {
-            margin: 0 0 10px 0;
-            font-size: 1.8em;
-            letter-spacing: 2px;
-        }
-        .info-bar {
-            display: flex;
-            justify-content: space-between;
-            font-size: 1em;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-        .section-title {
-            font-size: 1.1em;
-            font-weight: bold;
-            margin: 25px 0 15px 0;
-            text-decoration: underline;
-        }
-        .question {
-            margin-bottom: 20px;
-            font-size: 1.05em;
-            line-height: 1.7;
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
-        .hint {
-            color: #555;
-            font-size: 0.95em;
-            margin: 5px 0 5px 20px;
-        }
-        
-        /* 填充欄位與選擇鈕 */
-        input[type="text"] {
+
+        .btn-clear {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #e0e0e0;
+            color: #333;
             border: none;
-            border-bottom: 1px solid #000;
-            padding: 2px 5px;
-            font-size: 1em;
-            font-family: inherit;
-            background: transparent;
-            color: #000;
-        }
-        input[type="text"]:focus {
-            outline: none;
-            border-bottom: 2px solid #2980b9;
-        }
-        .options-group {
-            margin-left: 25px;
-            margin-top: 5px;
-        }
-        .option-label {
-            display: inline-block;
-            margin-right: 25px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
             cursor: pointer;
         }
-        
-        /* 功能按鈕區 */
-        .action-container {
-            margin-top: 40px;
-            border-top: 1px dashed #ccc;
-            padding-top: 25px;
-            text-align: center;
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
         }
-        .btn {
+
+        .checkbox-group input {
+            margin-top: 4px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
             color: white;
             border: none;
-            padding: 12px 30px;
-            font-size: 1.05em;
-            border-radius: 4px;
-            cursor: pointer;
-            margin: 5px;
+            padding: 14px;
+            font-size: 16px;
             font-weight: bold;
-        }
-        .btn-submit { background-color: #2c3e50; }
-        .btn-retry { background-color: #e67e22; display: none; }
-        
-        /* 批改狀態與答案回饋樣式 */
-        .wrong-active {
-            border-left: 4px solid #e74c3c;
-            background-color: #fdf2f2;
-        }
-        .correct-active {
-            border-left: 4px solid #2ecc71;
-            background-color: #f4fbf7;
-        }
-        .ans-feedback {
-            color: #2980b9;
-            font-weight: bold;
-            font-size: 0.95em;
-            margin-top: 5px;
-            display: block;
-        }
-        .correct-marker {
-            color: #27ae60;
-            font-weight: bold;
-            margin-left: 5px;
-        }
-        .score-board {
-            display: none;
-            text-align: center;
-            font-size: 1.4em;
-            font-weight: bold;
-            margin: 20px 0;
-            padding: 15px;
-            border: 2px solid #2c3e50;
             border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-submit:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div id="quizScreen">
-    <div class="paper-header">
-        <h1>英文句型練習 L5-L6 數位檢定測驗</h1>
-        <div class="info-bar">
-            <span>班級：____________</span>
-            <span>座號：______</span>
-            <span>姓名：____________</span>
-            <span id="scoreDisplay" style="color: #c0392b;">得分：_______</span>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1>保密與非競業線上電子協議 (NDA)</h1>
+        <p>Garena HCT 程式設計招聘網</p>
     </div>
-    
-    <form id="quizForm">
-        <div class="section-title">二、填充 20%（一格 4 分）</div>
-        <div class="question" id="q_t1">
-            1. Jessica 的主意被視為我們當中最好的一個。<br>
-            Jessica's idea <input type="text" data-ans="is" style="width: 50px;"> <input type="text" data-ans="regarded" style="width: 100px;"> <input type="text" data-ans="as" style="width: 50px;"> one of the best among ours.
-        </div>
-        <div class="question" id="q_t2">
-            2. 現在在線上購買一件家具是容易的。<br>
-            It is easy to buy a(n) <input type="text" data-ans="piece" style="width: 80px;"> <input type="text" data-ans="of" style="width: 40px;"> furniture online these days.
-        </div>
 
-        <div class="section-title">三、句型練習 40%（一題 8 分）</div>
-        <div class="question" id="q_t3">
-            1. The Dead Sea / in the world / as / is described / one of the most beautiful places（重組）<br>
-            <input type="text" data-ans="The Dead Sea is described as one of the most beautiful places in the world." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t4">
-            2. It has been / than humans / that bats / reported / have better hearing（重組）<br>
-            <input type="text" data-ans="It has been reported that bats have better hearing than humans" style="width: 95%;">
-        </div>
-        <div class="question" id="q_t5">
-            3. The White House is a building that is famous around the world.<br>
-            <div class="hint">提示：請以 The White House is a... 開頭並以複合形容詞改寫句子。</div>
-            <input type="text" data-ans="The White House is a world-famous building." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t6">
-            4. People say that this necklace is worth millions of dollars.<br>
-            <div class="hint">提示：請以 It... 改寫句子。</div>
-            <input type="text" data-ans="It is said that this necklace is worth millions of dollars." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t7">
-            5. My sister's hair is thirty inches long. <br> My hair is thirty inches long.<br>
-            <div class="hint">提示：請以 My sister's hair 開頭並以 as... as 合併句子。</div>
-            <input type="text" data-ans="My sister's hair is as long as my hair." style="width: 95%;">
-        </div>
+    <div class="parties-info">
+        <p><strong>委託方（甲方）：</strong> Garena HCT 程式設計招聘網</p>
+        <p><strong>受託工程師（乙方）：</strong> 張永旭 先生/女士</p>
+    </div>
 
-        <div class="section-title">二、填充 20%（一格 4 分）</div>
-        <div class="question" id="q_t8">
-            1. 這裡的天氣就像臺北的一樣。<br>
-            The weather here is like <input type="text" data-ans="that" style="width: 70px;"> <input type="text" data-ans="of" style="width: 50px;"> Taipei.
-        </div>
-        <div class="question" id="q_t9">
-            2. 由於人類活動，許多生物不再存在於世界上。<br>
-            Many creatures no longer exist on Earth <input type="text" data-ans="as" style="width: 40px;"> a <input type="text" data-ans="result" style="width: 80px;"> <input type="text" data-ans="of" style="width: 40px;"> human activities.
-        </div>
+    <!-- 合約內容內滾動區域 -->
+    <div class="contract-body">
+        <p>鑑於乙方（張永旭）於應徵或受託服務期間，將會接觸或知悉甲方（Garena HCT 程式設計招聘網）之商業秘密、技術數據、程式碼及其他機密資訊，雙方同意簽訂本電子保密協議，並約定條款如下：</p>
 
-        <div class="section-title">三、句型練習 40%（一題 8 分）</div>
-        <div class="question" id="q_t10">
-            1. he cares about / at the animal shelter / street animals / Bill volunteers / since（重組）<br>
-            <input type="text" data-ans="Bill volunteers at the animal shelter since he cares about street animals." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t11">
-            2. I have homework to do, so I can't play online games with you.<br>
-            <div class="hint">提示：請以 I have... This is why... 改寫句子。</div>
-            <input type="text" data-ans="I have homework to do. This is why I can't play online games with you." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t12">
-            3. The soup was very hot, and I couldn't eat it.<br>
-            <div class="hint">提示：請以 so... that... 改寫句子。</div>
-            <input type="text" data-ans="The soup was so hot that I couldn't eat it." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t13">
-            4. We are discussing something. Do we want to have a BBQ party?<br>
-            <div class="hint">提示：請以 ... whether... 合併句子。</div>
-            <input type="text" data-ans="We are discussing whether we want to have a BBQ party." style="width: 95%;">
-        </div>
-        <div class="question" id="q_t14">
-            5. It was a crowded train. I could barely move.<br>
-            <div class="hint">提示：請以 such... that... 合併句子。</div>
-            <input type="text" data-ans="It was such a crowded train that I could barely move." style="width: 95%;">
-        </div>
+        <h3>第一條：機密資訊之定義</h3>
+        <p>本協議所稱「機密資訊」，係指甲方未公開之所有商業、技術、財務、營運相關資訊。包括但不限於：</p>
+        <ol>
+            <li><strong>軟體與技術資訊：</strong> 原始碼（Source Code）、系統架構、資料庫結構、API 文件、測試資料、UI/UX 設計圖及系統漏洞報告。</li>
+            <li><strong>商業與業務資訊：</strong> 客戶名單、合作對象、專案藍圖、行銷計劃及營運數據。</li>
+        </ol>
 
+        <h3>第二條：保密義務與限制</h3>
+        <ol>
+            <li>乙方僅得於為甲方執行職務或測試評估之目的內使用機密資訊，不得為自己或任何第三方之利益，擅自重製、洩漏、交付或公開。</li>
+            <li>乙方不得企圖超越授權存取權限，亦不得隨意複製或透過個人儲存裝置（如 USB、個人雲端）傳遞甲方之機密資訊。</li>
+            <li>乙方承諾不將任何含甲方智慧財產或程式碼之內容，上傳至未授權之公用平臺或未經許可之 AI 工具。</li>
+        </ol>
 
-        <div class="section-title">句型練習本 L5 一、文法選擇 40%（一題 5 分）</div>
-        
-        <div class="question" id="q_r1">
-            1. The scooter rider was fined ______ breaking a traffic rule.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_1" data-org="A"> (A) <span class="opt-text">because</span></label>
-                <label class="option-label"><input type="radio" name="l5_1" data-org="B"> (B) <span class="opt-text">due to</span></label>
-                <label class="option-label"><input type="radio" name="l5_1" data-org="C"> (C) <span class="opt-text">instead of</span></label>
-                <label class="option-label"><input type="radio" name="l5_1" data-org="D"> (D) <span class="opt-text">as a result</span></label>
+        <h3>第三條：智慧財產權歸屬</h3>
+        <p>乙方於應徵試作或受託期間，利用甲方資源或執行任務所開發、衍生之所有程式碼、技術成果及相關智慧財產權，均歸甲方所有。</p>
+
+        <h3>第四條：保密期限與違約責任</h3>
+        <ol>
+            <li><strong>保密期限：</strong> 本協議自線上簽署日起生效，於雙方合作結束後繼續有效 3 年（核心演算法保密至公開為止）。</li>
+            <li><strong>違約賠償：</strong> 若乙方違反本協議，除應立即停止違約行為外，應支付懲罰性違約金並賠償甲方因此受有之相關損失（含法律訴訟費用）。</li>
+        </ol>
+
+        <h3>第五條：電子簽署效力</h3>
+        <p>本協議採電子方式簽署，依《電子簽章法》規定與書面簽署具同等法律效力。系統將記錄簽署時之時間戳記與 IP 位址。</p>
+    </div>
+
+    <!-- 簽署表單區塊 -->
+    <form id="ndaForm">
+        <div class="form-group">
+            <label>電子簽名（請於下方框內使用滑鼠或觸控手寫簽名）：</label>
+            <div class="canvas-container">
+                <canvas id="signaturePad"></canvas>
+                <button type="button" class="btn-clear" id="btnClear">重簽</button>
             </div>
         </div>
 
-        <div class="question" id="q_r2">
-            2. Billy called his wife to ask ______ she needed anything from the supermarket.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_2" data-org="A"> (A) <span class="opt-text">and</span></label>
-                <label class="option-label"><input type="radio" name="l5_2" data-org="B"> (B) <span class="opt-text">if</span></label>
-                <label class="option-label"><input type="radio" name="l5_2" data-org="C"> (C) <span class="opt-text">what</span></label>
-                <label class="option-label"><input type="radio" name="l5_2" data-org="D"> (D) <span class="opt-text">that</span></label>
-            </div>
+        <div class="checkbox-group">
+            <input type="checkbox" id="agreeCheck" required>
+            <label for="agreeCheck">本人（張永旭）已審閱並完全同意上述「保密與非競業線上電子協議」之全部條款。</label>
         </div>
 
-        <div class="question" id="q_r3">
-            3. As children grow older, their opinions often become different from ______ of their parents.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_3" data-org="A"> (A) <span class="opt-text">those</span></label>
-                <label class="option-label"><input type="radio" name="l5_3" data-org="B"> (B) <span class="opt-text">that</span></label>
-                <label class="option-label"><input type="radio" name="l5_3" data-org="C"> (C) <span class="opt-text">them</span></label>
-                <label class="option-label"><input type="radio" name="l5_3" data-org="D"> (D) <span class="opt-text">which</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r4">
-            4. Andrew was ______ shocked that he didn't know how to respond.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_4" data-org="A"> (A) <span class="opt-text">over</span></label>
-                <label class="option-label"><input type="radio" name="l5_4" data-org="B"> (B) <span class="opt-text">too</span></label>
-                <label class="option-label"><input type="radio" name="l5_4" data-org="C"> (C) <span class="opt-text">very</span></label>
-                <label class="option-label"><input type="radio" name="l5_4" data-org="D"> (D) <span class="opt-text">so</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r5">
-            5. What is your reason ______ studying in a vocational high school?<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_5" data-org="A"> (A) <span class="opt-text">for</span></label>
-                <label class="option-label"><input type="radio" name="l5_5" data-org="B"> (B) <span class="opt-text">to</span></label>
-                <label class="option-label"><input type="radio" name="l5_5" data-org="C"> (C) <span class="opt-text">of</span></label>
-                <label class="option-label"><input type="radio" name="l5_5" data-org="D"> <span class="opt-text">over</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r6">
-            6. The success of the plan depends on ______ we can find the perfect location.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_6" data-org="A"> (A) <span class="opt-text">what</span></label>
-                <label class="option-label"><input type="radio" name="l5_6" data-org="B"> (B) <span class="opt-text">that</span></label>
-                <label class="option-label"><input type="radio" name="l5_6" data-org="C"> (C) <span class="opt-text">whether</span></label>
-                <label class="option-label"><input type="radio" name="l5_6" data-org="D"> (D) <span class="opt-text">however</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r7">
-            7. It was ______ great news that I couldn't believe it was true.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_7" data-org="A"> (A) <span class="opt-text">such a</span></label>
-                <label class="option-label"><input type="radio" name="l5_7" data-org="B"> (B) <span class="opt-text">a such</span></label>
-                <label class="option-label"><input type="radio" name="l5_7" data-org="C"> (C) <span class="opt-text">such</span></label>
-                <label class="option-label"><input type="radio" name="l5_7" data-org="D"> (D) <span class="opt-text">so a</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r8">
-            8. Some Asian girls wear jackets when they walk in the sun. ______ they don't want to get tanned.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l5_8" data-org="A"> (A) <span class="opt-text">Therefore</span></label>
-                <label class="option-label"><input type="radio" name="l5_8" data-org="B"> (B) <span class="opt-text">This is why</span></label>
-                <label class="option-label"><input type="radio" name="l5_8" data-org="C"> (C) <span class="opt-text">Due to</span></label>
-                <label class="option-label"><input type="radio" name="l5_8" data-org="D"> (D) <span class="opt-text">That is because</span></label>
-            </div>
-        </div>
-
-        <div class="section-title">句型練習本 L6 一、文法選擇 40%（一題 5 分）</div>
-
-        <div class="question" id="q_r9">
-            1. Ben's mother called him down for dinner as ______ to his friend on the phone.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_1" data-org="A"> (A) <span class="opt-text">talked</span></label>
-                <label class="option-label"><input type="radio" name="l6_1" data-org="B"> (B) <span class="opt-text">to talk</span></label>
-                <label class="option-label"><input type="radio" name="l6_1" data-org="C"> (C) <span class="opt-text">he has talked</span></label>
-                <label class="option-label"><input type="radio" name="l6_1" data-org="D"> (D) <span class="opt-text">he was talking</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r10">
-            2. The weather report says that this week will be ______ cold ______ last week.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_2" data-org="A"> (A) <span class="opt-text">as; as</span></label>
-                <label class="option-label"><input type="radio" name="l6_2" data-org="B"> (B) <span class="opt-text">more; than</span></label>
-                <label class="option-label"><input type="radio" name="l6_2" data-org="C"> (C) <span class="opt-text">so; that</span></label>
-                <label class="option-label"><input type="radio" name="l6_2" data-org="D"> (D) <span class="opt-text">such; that</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r11">
-            3. Could you give me ______ on traveling by airplane?<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_3" data-org="A"> (A) <span class="opt-text">a piece of advice</span></label>
-                <label class="option-label"><input type="radio" name="l6_3" data-org="B"> (B) <span class="opt-text">an advice</span></label>
-                <label class="option-label"><input type="radio" name="l6_3" data-org="C"> (C) <span class="opt-text">some advices</span></label>
-                <label class="option-label"><input type="radio" name="l6_3" data-org="D"> (D) <span class="opt-text">a word of advices</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r12">
-            4. Many hotels have adopted a ______ policy for all indoor areas.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_4" data-org="A"> (A) <span class="opt-text">free-smoked</span></label>
-                <label class="option-label"><input type="radio" name="l6_4" data-org="B"> (B) <span class="opt-text">free-smoke</span></label>
-                <label class="option-label"><input type="radio" name="l6_4" data-org="C"> (C) <span class="opt-text">smoked-free</span></label>
-                <label class="option-label"><input type="radio" name="l6_4" data-org="D"> (D) <span class="opt-text">smoke-free</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r13">
-            5. It is impossible for me to jump as ______ as Eddie.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_5" data-org="A"> (A) <span class="opt-text">length</span></label>
-                <label class="option-label"><input type="radio" name="l6_5" data-org="B"> (B) <span class="opt-text">far</span></label>
-                <label class="option-label"><input type="radio" name="l6_5" data-org="C"> (C) <span class="opt-text">longer</span></label>
-                <label class="option-label"><input type="radio" name="l6_5" data-org="D"> (D) <span class="opt-text">further</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r14">
-            6. It ______ that juice is a good source of vitamins, but actually, eating fruits is a much better choice.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_6" data-org="A"> (A) <span class="opt-text">though</span></label>
-                <label class="option-label"><input type="radio" name="l6_6" data-org="B"> (B) <span class="opt-text">thinks</span></label>
-                <label class="option-label"><input type="radio" name="l6_6" data-org="C"> (C) <span class="opt-text">is thought</span></label>
-                <label class="option-label"><input type="radio" name="l6_6" data-org="D"> (D) <span class="opt-text">is thinking</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r15">
-            7. ______ is reported that the rain will continue until Friday.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_7" data-org="A"> (A) <span class="opt-text">That</span></label>
-                <label class="option-label"><input type="radio" name="l6_7" data-org="B"> (B) <span class="opt-text">It</span></label>
-                <label class="option-label"><input type="radio" name="l6_7" data-org="C"> (C) <span class="opt-text">What</span></label>
-                <label class="option-label"><input type="radio" name="l6_7" data-org="D"> (D) <span class="opt-text">Which</span></label>
-            </div>
-        </div>
-
-        <div class="question" id="q_r16">
-            8. Lauren was running back and forth to make her kite fly as ______ as her brother's.<br>
-            <div class="options-group">
-                <label class="option-label"><input type="radio" name="l6_8" data-org="A"> (A) <span class="opt-text">higher</span></label>
-                <label class="option-label"><input type="radio" name="l6_8" data-org="B"> (B) <span class="opt-text">highest</span></label>
-                <label class="option-label"><input type="radio" name="l6_8" data-org="C"> (C) <span class="opt-text">high</span></label>
-                <label class="option-label"><input type="radio" name="l6_8" data-org="D"> (D) <span class="opt-text">height</span></label>
-            </div>
-        </div>
-
-        <div class="action-container">
-            <div id="scoreSummary" class="score-board"></div>
-            <button type="button" class="btn btn-submit" id="submitBtn" onclick="gradeQuiz()">交卷並核對答案</button>
-            <button type="button" class="btn btn-retry" id="retryBtn" onclick="prepareRetry()">錯題重新測試</button>
-        </div>
+        <button type="submit" class="btn-submit" id="btnSubmit" disabled>完成線上協議簽署</button>
     </form>
 </div>
 
 <script>
-    // 原始設定基準答案
-    const radioAnswers = {
-        'l5_1': 'B', 'l5_2': 'B', 'l5_3': 'A', 'l5_4': 'D',
-        'l5_5': 'A', 'l5_6': 'C', 'l5_7': 'A', 'l5_8': 'D',
-        'l6_1': 'D', 'l6_2': 'A', 'l6_3': 'A', 'l6_4': 'D',
-        'l6_5': 'B', 'l6_6': 'C', 'l6_7': 'B', 'l6_8': 'C'
-    };
+    // Canvas 手寫簽名板邏輯
+    const canvas = document.getElementById('signaturePad');
+    const ctx = canvas.getContext('2d');
+    const btnClear = document.getElementById('btnClear');
+    const agreeCheck = document.getElementById('agreeCheck');
+    const btnSubmit = document.getElementById('btnSubmit');
 
-    let wrongQuestions = [];
+    let isDrawing = false;
+    let hasSigned = false;
 
-    // ABCD位置不動，只隨機對調內部「文字內容」與「對應傳遞值」
-    function shuffleOptionContents() {
-        const groups = document.querySelectorAll('.options-group');
-        groups.forEach(group => {
-            const labels = Array.from(group.querySelectorAll('.option-label'));
-            
-            let textArray = labels.map(label => {
-                return {
-                    text: label.querySelector('.opt-text').innerText,
-                    orgValue: label.querySelector('input[type="radio"]').getAttribute('data-org')
-                };
-            });
-
-            // Fisher-Yates 打亂
-            for (let i = textArray.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [textArray[i], textArray[j]] = [textArray[j], textArray[i]];
-            }
-
-            labels.forEach((label, index) => {
-                label.querySelector('.opt-text').innerText = textArray[index].text;
-                label.querySelector('input[type="radio"]').value = textArray[index].orgValue;
-            });
-        });
+    // 調整 Canvas 解析度適應視網膜螢幕與寬度
+    function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#000000';
     }
 
-    // 網頁載入完成後直接執行打亂
-    window.onload = function() {
-        shuffleOptionContents();
-    };
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-    // 字串校對清洗
-    function cleanString(str) {
-        return str.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").replace(/\s+/g, ' ');
+    function startDrawing(e) {
+        isDrawing = true;
+        draw(e);
     }
 
-    // 清除答案標記
-    function clearFeedbacks() {
-        document.querySelectorAll('.ans-feedback').forEach(el => el.remove());
-        document.querySelectorAll('.correct-marker').forEach(el => el.remove());
+    function stopDrawing() {
+        isDrawing = false;
+        ctx.beginPath();
+        validateForm();
     }
 
-    // 交卷批改主程式
-    function gradeQuiz() {
-        wrongQuestions = [];
-        let totalItems = 0;
-        let correctItems = 0;
+    function draw(e) {
+        if (!isDrawing) return;
         
-        clearFeedbacks(); 
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-        // 1. 批改填充題與改寫句
-        const textBlocks = document.querySelectorAll('.question:has(input[type="text"])');
-        textBlocks.forEach(block => {
-            let blockCorrect = true;
-            const inputs = block.querySelectorAll('input[type="text"]');
-            let expectedAnsList = [];
-            
-            inputs.forEach(input => {
-                totalItems++;
-                const userAns = cleanString(input.value);
-                const targetAns = input.getAttribute('data-ans');
-                expectedAnsList.push(targetAns);
-                
-                if (userAns === cleanString(targetAns)) {
-                    correctItems++;
-                } else {
-                    blockCorrect = false;
-                }
-            });
+        ctx.lineTo(clientX - rect.left, clientY - rect.top);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(clientX - rect.left, clientY - rect.top);
 
-            block.classList.remove('wrong-active', 'correct-active');
-            if (!blockCorrect) {
-                block.classList.add('wrong-active');
-                wrongQuestions.push({type: 'text', id: block.id});
-                
-                const ansDiv = document.createElement('div');
-                ansDiv.className = 'ans-feedback';
-                ansDiv.innerText = `【正確答案：${expectedAnsList.join(' / ')}】`;
-                block.appendChild(ansDiv);
-            } else {
-                block.classList.add('correct-active');
-            }
-        });
-
-        // 2. 批改單選選擇題
-        for (let name in radioAnswers) {
-            totalItems++;
-            const questionBlock = document.querySelector(`input[name="${name}"]`).closest('.question');
-            const selected = document.querySelector(`input[name="${name}"]:checked`);
-            const correctValue = radioAnswers[name];
-            
-            questionBlock.classList.remove('wrong-active', 'correct-active');
-            
-            if (selected && selected.value === correctValue) {
-                correctItems++;
-                questionBlock.classList.add('correct-active');
-            } else {
-                questionBlock.classList.add('wrong-active');
-                wrongQuestions.push({type: 'radio', name: name, block: questionBlock});
-                
-                const correctRadio = questionBlock.querySelector(`input[name="${name}"][value="${correctValue}"]`);
-                if (correctRadio) {
-                    const marker = document.createElement('span');
-                    marker.className = 'correct-marker';
-                    marker.innerText = ' (正確答案 ✓)';
-                    correctRadio.closest('.option-label').appendChild(marker);
-                }
-            }
-        }
-
-        const finalScore = Math.round((correctItems / totalItems) * 100);
-        document.getElementById('scoreDisplay').innerText = `得分：${finalScore} 分`;
-        
-        const summary = document.getElementById('scoreSummary');
-        summary.style.display = 'block';
-        summary.innerHTML = `測驗結束！總得分：${finalScore} 分 / 100 分<br>共計錯題：${wrongQuestions.length} 題`;
-
-        if (wrongQuestions.length > 0) {
-            document.getElementById('retryBtn').style.display = 'inline-block';
-        } else {
-            document.getElementById('retryBtn').style.display = 'none';
-            summary.innerHTML += "<br><span style='color:#2ecc71;'>完美滿分！</span>";
-        }
+        hasSigned = true;
+        validateForm();
     }
 
-    // 錯題重測機制
-    function prepareRetry() {
-        clearFeedbacks(); 
+    // 滑鼠事件
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mousemove', draw);
 
-        const allQuestions = document.querySelectorAll('.question');
-        allQuestions.forEach(q => q.style.display = 'none');
+    // 觸控事件 (適用手機/平板)
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); });
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
 
-        wrongQuestions.forEach(item => {
-            if (item.type === 'text') {
-                const block = document.getElementById(item.id);
-                block.style.display = 'block';
-                block.classList.remove('wrong-active', 'correct-active');
-                block.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
-            } else if (item.type === 'radio') {
-                item.block.style.display = 'block';
-                item.block.classList.remove('wrong-active', 'correct-active');
-                item.block.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
-            }
-        });
+    // 清除簽名
+    btnClear.addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasSigned = false;
+        validateForm();
+    });
 
-        const sections = document.querySelectorAll('.section-title');
-        sections.forEach(section => {
-            let nextEl = section.nextElementSibling;
-            let hasVisibleQuestion = false;
-            
-            while (nextEl && !nextEl.classList.contains('section-title') && !nextEl.classList.contains('action-container')) {
-                if (nextEl.classList.contains('question') && nextEl.style.display !== 'none') {
-                    hasVisibleQuestion = true;
-                    break;
-                }
-                nextEl = nextEl.nextElementSibling;
-            }
-            
-            if (!hasVisibleQuestion) {
-                section.style.display = 'none';
-            } else {
-                section.style.display = 'block';
-            }
-        });
-
-        document.getElementById('scoreSummary').style.display = 'none';
-        document.getElementById('retryBtn').style.display = 'none';
-        document.getElementById('scoreDisplay').innerText = `得分：_______`;
-        
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 表單驗證
+    function validateForm() {
+        btnSubmit.disabled = !(agreeCheck.checked && hasSigned);
     }
+
+    agreeCheck.addEventListener('change', validateForm);
+
+    // 送出表單
+    document.getElementById('ndaForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const signatureData = canvas.toDataURL('image/png');
+        
+        alert('電子保密合約簽署成功！\n受託人：張永旭\n委託單位：Garena HCT程式設計招聘網');
+        console.log('簽署影像 DataURL:', signatureData);
+    });
 </script>
 
 </body>
