@@ -4,16 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>保密與非競業線上電子協議 (NDA) - Garena HCT 程式設計招聘網</title>
-    <!-- 引入 html2pdf.js 套件以實現線上轉 PDF 下載 -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --primary-color: #e61c24;
-            --primary-hover: #cc1219;
             --bg-color: #0f1217;
             --card-bg: #181d24;
             --text-color: #e1e6ed;
-            --text-muted: #8c9ba5;
             --border-color: #2a323d;
         }
 
@@ -37,89 +33,121 @@
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 40px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            padding: 30px;
         }
 
         .header {
             text-align: center;
             border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 20px;
-            margin-bottom: 30px;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
         }
 
         .header h1 {
-            font-size: 24px;
+            font-size: 22px;
             color: #ffffff;
-            margin-bottom: 8px;
         }
 
-        .header p {
-            color: var(--text-muted);
+        /* 系統輸入設定區塊 */
+        .setting-section {
+            background-color: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .setting-section h3 {
+            font-size: 16px;
+            color: #ffffff;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--primary-color);
+            padding-left: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            color: #a0aec0;
+        }
+
+        .form-group input {
+            background-color: #12151b;
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            padding: 10px;
+            border-radius: 4px;
             font-size: 14px;
         }
 
-        .parties-info {
-            background-color: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 15px 20px;
-            margin-bottom: 25px;
-        }
-
-        .parties-info p {
-            margin-bottom: 5px;
-            font-size: 15px;
-        }
-
-        /* 供 PDF 列印導出的專用樣式區域 */
+        /* 正式合約預覽/列印區塊 */
         #pdf-content {
             background-color: #ffffff;
             color: #2d3748;
             padding: 30px;
             border-radius: 6px;
-            margin-bottom: 25px;
-        }
-
-        .pdf-header {
-            border-bottom: 3px solid #e61c24;
-            padding-bottom: 10px;
             margin-bottom: 20px;
         }
 
+        .pdf-header {
+            border-bottom: 2px solid #e61c24;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
         .pdf-title {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: bold;
             color: #1a202c;
         }
 
-        .pdf-subtitle {
-            font-size: 12px;
-            color: #718096;
+        .parties-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 15px;
+        }
+
+        .parties-table td {
+            padding: 8px 12px;
+            font-size: 13px;
+            border: 1px solid #edf2f7;
         }
 
         .contract-text {
-            font-size: 13px;
-            line-height: 1.7;
+            font-size: 12px;
+            line-height: 1.6;
         }
 
-        .contract-text h3 {
-            font-size: 15px;
+        .contract-text h4 {
+            font-size: 13px;
             color: #1a202c;
-            border-left: 4px solid #e61c24;
-            padding-left: 8px;
-            margin: 15px 0 8px 0;
+            margin: 10px 0 5px 0;
+            border-left: 3px solid #e61c24;
+            padding-left: 6px;
         }
 
         .contract-text ol {
-            padding-left: 20px;
-            margin-bottom: 10px;
+            padding-left: 18px;
+            margin-bottom: 8px;
         }
 
         .sig-block {
-            margin-top: 30px;
+            margin-top: 20px;
             border: 1px solid #cbd5e0;
-            padding: 15px;
+            padding: 12px;
             border-radius: 4px;
             background-color: #f8fafc;
             display: flex;
@@ -130,23 +158,23 @@
             width: 48%;
         }
 
-        .sig-col h4 {
+        .sig-col h5 {
             color: #2b6cb0;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 4px;
-            margin-bottom: 8px;
-            font-size: 14px;
+            margin-bottom: 6px;
+            font-size: 13px;
         }
 
         .sig-col p {
-            font-size: 12px;
+            font-size: 11px;
             margin-bottom: 4px;
         }
 
         .sig-image-box {
-            height: 60px;
+            height: 50px;
             border: 1px dashed #cbd5e0;
-            margin: 8px 0;
+            margin: 5px 0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -154,15 +182,14 @@
         }
 
         .sig-image-box img {
-            max-height: 50px;
-            max-width: 100%;
+            max-height: 45px;
         }
 
-        /* 簽名板區塊 */
+        /* 簽名板 */
         .signature-section {
             background-color: rgba(255, 255, 255, 0.02);
             border: 1px solid var(--border-color);
-            padding: 20px;
+            padding: 15px;
             border-radius: 6px;
             margin-bottom: 20px;
         }
@@ -172,34 +199,27 @@
             border-radius: 6px;
             background-color: #ffffff;
             position: relative;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         canvas {
             width: 100%;
-            height: 150px;
+            height: 130px;
             display: block;
             cursor: crosshair;
         }
 
         .btn-clear {
             position: absolute;
-            top: 10px;
-            right: 10px;
+            top: 8px;
+            right: 8px;
             background: #e0e0e0;
             color: #333;
             border: none;
-            padding: 4px 8px;
+            padding: 3px 8px;
             border-radius: 4px;
             font-size: 12px;
             cursor: pointer;
-        }
-
-        .checkbox-group {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 20px;
         }
 
         .btn-submit {
@@ -212,20 +232,42 @@
             font-weight: bold;
             border-radius: 6px;
             cursor: pointer;
-            transition: background-color 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-submit:hover {
-            background-color: var(--primary-hover);
         }
 
         .btn-submit:disabled {
             background-color: #555;
             cursor: not-allowed;
+        }
+
+        /* 列印防空白樣式控制 (Print CSS) */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+
+            .container {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .header, .setting-section, .signature-section, .btn-submit, .btn-clear {
+                display: none !important;
+            }
+
+            #pdf-content {
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -234,96 +276,129 @@
 <div class="container">
     <div class="header">
         <h1>保密與非競業線上電子協議 (NDA)</h1>
-        <p>Garena HCT 程式設計招聘網</p>
+        <p style="color:#8c9ba5; font-size:13px;">Garena HCT 程式設計招聘網</p>
     </div>
 
-    <!-- 合約正式內容（同時作為 PDF 導出目標） -->
+    <!-- 1. 自訂參數設定區 -->
+    <div class="setting-section">
+        <h3>自訂簽署資料設定</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>受聘工程師姓名：</label>
+                <input type="text" id="inputName" value="張永旭">
+            </div>
+            <div class="form-group">
+                <label>簽署日期與時間：</label>
+                <input type="datetime-local" id="inputDateTime">
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 合約內容（列印及匯出 PDF 的核心） -->
     <div id="pdf-content">
         <div class="pdf-header">
-            <div style="font-size: 10px; color: #e61c24; font-weight: bold; letter-spacing: 1px;">GARENA HCT RECRUITMENT</div>
-            <div class="pdf-title">保密與非競業正式電子協議</div>
-            <div class="pdf-subtitle">文件編號：NDA-2026-HCT-0809 • 機密文件</div>
+            <div style="font-size: 10px; color: #e61c24; font-weight: bold;">GARENA HCT RECRUITMENT</div>
+            <div class="pdf-title">保密與非競業正式線上電子協議 (NDA)</div>
+            <div style="font-size: 11px; color: #718096;">文件編號：NDA-2026-HCT-0809</div>
         </div>
 
-        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; font-size: 12px; margin-bottom: 15px; border-radius: 4px;">
-            <p><strong>立合約書人（甲方）：</strong> Garena HCT 程式設計招聘網</p>
-            <p><strong>立合約書人（乙方）：</strong> 張永旭 先生/女士（受聘工程師）</p>
-        </div>
+        <table class="parties-table">
+            <tr>
+                <td style="font-weight:bold; width: 30%;">立合約書人（甲方）：</td>
+                <td>Garena HCT 程式設計招聘網</td>
+            </tr>
+            <tr>
+                <td style="font-weight:bold;">立合約書人（乙方）：</td>
+                <td><strong id="pdfName">張永旭</strong> 先生/女士（受聘工程師）</td>
+            </tr>
+        </table>
 
         <div class="contract-text">
-            <p>鑑於乙方（張永旭）於應徵試作或受託服務期間，將會接觸或知悉甲方（Garena HCT 程式設計招聘網）之商業秘密、技術數據、程式碼及其他機密資訊，雙方同意簽訂本電子保密協議，條款如下：</p>
+            <p>鑑於乙方（<span class="pdfNameText">張永旭</span>）於應徵試作或受託服務期間，將會接觸或知悉甲方之商業秘密、技術數據、程式碼及其他機密資訊，雙方同意簽訂本保密協議：</p>
 
-            <h3>第一條：機密資訊之定義與範圍</h3>
-            <p>本協議所稱「機密資訊」，係指甲方未公開之所有商業、技術、財務、營運相關資訊。包括原始碼（Source Code）、系統架構、API 文件、測試數據、UI/UX 設計圖及客戶名單等。</p>
+            <h4>第一條：機密資訊之定義</h4>
+            <p>本協議所稱機密資訊，包含原始碼（Source Code）、系統架構、API 文件、測試數據、UI/UX 設計圖及營運數據。</p>
 
-            <h3>第二條：保密義務與安全規範</h3>
+            <h4>第二條：保密義務與規範</h4>
             <ol>
-                <li>乙方僅得於為甲方執行職務或評估測試之目的內使用機密資訊，不得擅自重製、洩漏或公開。</li>
-                <li>乙方不得企圖超越授權存取範圍，亦不得隨意拷貝或透過個人儲存裝置傳遞機密資料。</li>
-                <li>未經甲方書面同意，乙方嚴禁將任何專案資料或程式碼上傳至公用 AI 輔助平臺（如 ChatGPT、GitHub Copilot 等）。</li>
+                <li>乙方僅得於指定職務範圍內使用機密資訊，不得擅自重製、洩漏或公開。</li>
+                <li>未經甲方書面授權，嚴禁將任何程式碼或專案資料上傳至公用 AI 輔助平臺（如 ChatGPT、GitHub Copilot 等）。</li>
             </ol>
 
-            <h3>第三條：智慧財產權歸屬</h3>
-            <p>乙方於應徵試作或受託期間，利用甲方資源或執行任務所開發、衍生之所有程式碼、技術成果及相關智慧財產權，均完全歸**甲方所有**。</p>
-
-            <h3>第四條：保密期限與違約責任</h3>
-            <p>保密義務自線上簽署日起生效，於雙方合作結束後繼續有效 <strong>3 年</strong>。若乙方違反本協議，應支付懲罰性違約金並賠償甲方因此受有之相關損失。</p>
+            <h4>第三條：智慧財產權歸屬與保密期限</h4>
+            <p>乙方開發之所有程式碼與技術成果智慧財產權均完全歸**甲方所有**。本協議保密期限自簽署日起生效並持續有效 <strong>3 年</strong>。</p>
         </div>
 
-        <!-- 簽名紀錄呈現區（簽名後會同步渲染至此處） -->
         <div class="sig-block">
             <div class="sig-col">
-                <h4>甲方（委託/招聘單位）</h4>
+                <h5>甲方（委託/招聘單位）</h5>
                 <p><strong>單位：</strong>Garena HCT 程式設計招聘網</p>
-                <p><strong>蓋印：</strong></p>
                 <div class="sig-image-box" style="color: #e61c24; font-weight: bold; font-size: 11px;">
                     [ Garena HCT 線上合約章 ]
                 </div>
-                <p><strong>日期：</strong>2026 年 08 月 09 日</p>
+                <p><strong>日期：</strong><span class="pdfDateText">2026-08-09</span></p>
             </div>
             <div class="sig-col">
-                <h4>乙方（受聘工程師）</h4>
-                <p><strong>姓名：</strong>張永旭</p>
-                <p><strong>手寫電子簽名：</strong></p>
+                <h5>乙方（受聘工程師）</h5>
+                <p><strong>姓名：</strong><span class="pdfNameText">張永旭</span></p>
                 <div class="sig-image-box" id="pdfSigBox">
-                    <span style="color: #a0aec0; font-size: 11px;">(等待簽署)</span>
+                    <span style="color: #a0aec0; font-size: 11px;">(請於下方完成手寫簽名)</span>
                 </div>
-                <p><strong>簽署時間：</strong><span id="pdfSigTime">尚未簽署</span></p>
+                <p><strong>簽署時間：</strong><span id="pdfFullTime">2026-08-09 23:35</span></p>
             </div>
         </div>
     </div>
 
-    <!-- 線上簽名表單 -->
+    <!-- 3. 手寫簽名區位 -->
     <div class="signature-section">
-        <label>請於下方手寫簽名框簽署「張永旭」：</label>
+        <label>請於下方框內完成手寫簽名：</label>
         <div class="canvas-container">
             <canvas id="signaturePad"></canvas>
             <button type="button" class="btn-clear" id="btnClear">重簽</button>
         </div>
     </div>
 
-    <form id="ndaForm">
-        <div class="checkbox-group">
-            <input type="checkbox" id="agreeCheck" required>
-            <label for="agreeCheck">本人（張永旭）已審閱並完全同意上述條款，並確認上述簽名為本人親簽。</label>
-        </div>
-
-        <button type="submit" class="btn-submit" id="btnSubmit" disabled>
-            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            完成簽署並下載正式 PDF 合約
-        </button>
-    </form>
+    <button type="button" class="btn-submit" id="btnSubmit" disabled>完成簽署並下載正式 PDF</button>
 </div>
 
 <script>
-    // Canvas 手寫簽名板邏輯
+    // 預設日期時間處理
+    const inputName = document.getElementById('inputName');
+    const inputDateTime = document.getElementById('inputDateTime');
+    const pdfName = document.getElementById('pdfName');
+    const pdfNameTexts = document.querySelectorAll('.pdfNameText');
+    const pdfDateTexts = document.querySelectorAll('.pdfDateText');
+    const pdfFullTime = document.getElementById('pdfFullTime');
+
+    // 設定預設時間為當前時間
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    inputDateTime.value = now.toISOString().slice(0,16);
+
+    function updateCustomFields() {
+        const nameVal = inputName.value || '張永旭';
+        pdfName.innerText = nameVal;
+        pdfNameTexts.forEach(el => el.innerText = nameVal);
+
+        if(inputDateTime.value) {
+            const dt = new Date(inputDateTime.value);
+            const dateStr = dt.toISOString().split('T')[0];
+            const timeStr = dt.toTimeString().slice(0,5);
+            pdfDateTexts.forEach(el => el.innerText = dateStr);
+            pdfFullTime.innerText = `${dateStr} ${timeStr}`;
+        }
+    }
+
+    inputName.addEventListener('input', updateCustomFields);
+    inputDateTime.addEventListener('change', updateCustomFields);
+    updateCustomFields();
+
+    // Canvas 簽名 logic
     const canvas = document.getElementById('signaturePad');
     const ctx = canvas.getContext('2d');
     const btnClear = document.getElementById('btnClear');
-    const agreeCheck = document.getElementById('agreeCheck');
     const btnSubmit = document.getElementById('btnSubmit');
     const pdfSigBox = document.getElementById('pdfSigBox');
-    const pdfSigTime = document.getElementById('pdfSigTime');
 
     let isDrawing = false;
     let hasSigned = false;
@@ -340,21 +415,19 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    function startDrawing(e) {
-        isDrawing = true;
-        draw(e);
-    }
-
-    function stopDrawing() {
-        isDrawing = false;
-        ctx.beginPath();
-        validateForm();
-        updateSigToPDF();
+    function startDrawing(e) { isDrawing = true; draw(e); }
+    function stopDrawing() { 
+        isDrawing = false; 
+        ctx.beginPath(); 
+        if(hasSigned) {
+            btnSubmit.disabled = false;
+            const sigData = canvas.toDataURL('image/png');
+            pdfSigBox.innerHTML = `<img src="${sigData}">`;
+        }
     }
 
     function draw(e) {
         if (!isDrawing) return;
-        
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -363,11 +436,9 @@
         ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(clientX - rect.left, clientY - rect.top);
-
         hasSigned = true;
     }
 
-    // 事件監聽
     canvas.addEventListener('mousedown', startDrawing);
     canvas.addEventListener('mouseup', stopDrawing);
     canvas.addEventListener('mousemove', draw);
@@ -379,47 +450,14 @@
     btnClear.addEventListener('click', () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         hasSigned = false;
-        pdfSigBox.innerHTML = '<span style="color: #a0aec0; font-size: 11px;">(等待簽署)</span>';
-        pdfSigTime.innerText = '尚未簽署';
-        validateForm();
+        btnSubmit.disabled = true;
+        pdfSigBox.innerHTML = '<span style="color: #a0aec0; font-size: 11px;">(請於下方完成手寫簽名)</span>';
     });
 
-    function validateForm() {
-        btnSubmit.disabled = !(agreeCheck.checked && hasSigned);
-    }
-
-    agreeCheck.addEventListener('change', validateForm);
-
-    // 同步簽名檔與簽署時間至 PDF 預覽區
-    function updateSigToPDF() {
-        if (hasSigned) {
-            const sigData = canvas.toDataURL('image/png');
-            pdfSigBox.innerHTML = `<img src="${sigData}">`;
-            
-            const now = new Date();
-            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-            pdfSigTime.innerText = timeStr;
-        }
-    }
-
-    // 表單提交：將合約內容轉成 PDF 並自動觸發瀏覽器下載
-    document.getElementById('ndaForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        
-        const element = document.getElementById('pdf-content');
-        
-        const opt = {
-            margin:       10,
-            filename:     'Garena_HCT_保密條款協議_張永旭.pdf',
-            image:        { type: 'jpeg', quality: 0.98 },
-            html2canvas:  { scale: 2 },
-            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        // 執行下載 PDF
-        html2pdf().set(opt).from(element).save().then(() => {
-            alert('保密合約已成功簽署並導出 PDF 下載！');
-        });
+    // 匯出/下載 PDF 觸發 (觸發系統列印並儲存為 PDF)
+    btnSubmit.addEventListener('click', () => {
+        document.title = `Garena_HCT_保密協議_${inputName.value || '張永旭'}`;
+        window.print();
     });
 </script>
 
