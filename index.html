@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>保密與非競業線上電子協議 (NDA) 程式設計招聘網</title>
+    <title>保密與非競業線上電子協議 (NDA) - Garena HCT 程式設計招聘網</title>
     <style>
         :root {
             --primary-color: #e61c24;
@@ -41,6 +41,11 @@
             border-bottom: 2px solid var(--primary-color);
             padding-bottom: 15px;
             margin-bottom: 20px;
+        }
+
+        .header img {
+            height: 50px;
+            margin-bottom: 8px;
         }
 
         .header h1 {
@@ -104,6 +109,19 @@
             border-bottom: 2px solid #e61c24;
             padding-bottom: 10px;
             margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pdf-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pdf-header-left img {
+            height: 45px;
         }
 
         .pdf-title {
@@ -171,18 +189,45 @@
             margin-bottom: 4px;
         }
 
+        /* 帶有 Garena Logo 的合約印章框 */
+        .company-seal-box {
+            height: 60px;
+            border: 2px solid #e61c24;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #fff5f5;
+            border-radius: 4px;
+            padding: 4px;
+        }
+
+        .company-seal-box img {
+            height: 40px;
+        }
+
+        .company-seal-text {
+            color: #e61c24;
+            font-weight: bold;
+            font-size: 11px;
+            line-height: 1.2;
+            text-align: left;
+        }
+
         .sig-image-box {
-            height: 50px;
+            height: 60px;
             border: 1px dashed #cbd5e0;
             margin: 5px 0;
             display: flex;
             align-items: center;
             justify-content: center;
             background-color: #fff;
+            border-radius: 4px;
         }
 
         .sig-image-box img {
-            max-height: 45px;
+            max-height: 50px;
         }
 
         /* 簽名板 */
@@ -239,7 +284,6 @@
             cursor: not-allowed;
         }
 
-        /* 列印防空白樣式控制 (Print CSS) */
         @media print {
             body {
                 background-color: #ffffff !important;
@@ -275,6 +319,7 @@
 
 <div class="container">
     <div class="header">
+        <img src="https://cdn-gop.garenanow.com/web/gop/style/images/garena-logo-red.png" alt="Garena Logo">
         <h1>保密與非競業線上電子協議 (NDA)</h1>
         <p style="color:#8c9ba5; font-size:13px;">Garena HCT 程式設計招聘網</p>
     </div>
@@ -297,9 +342,13 @@
     <!-- 2. 合約內容（列印及匯出 PDF 的核心） -->
     <div id="pdf-content">
         <div class="pdf-header">
-            <div style="font-size: 10px; color: #e61c24; font-weight: bold;">GARENA HCT RECRUITMENT</div>
-            <div class="pdf-title">保密與非競業正式線上電子協議 (NDA)</div>
-            <div style="font-size: 11px; color: #718096;">文件編號：NDA-2026-HCT-0809</div>
+            <div class="pdf-header-left">
+                <img src="https://cdn-gop.garenanow.com/web/gop/style/images/garena-logo-red.png" alt="Garena Logo">
+                <div>
+                    <div class="pdf-title">保密與非競業線上電子協議 (NDA)</div>
+                    <div style="font-size: 11px; color: #718096;">Garena HCT 程式設計招聘網 • 文件編號：NDA-2026-HCT-0809</div>
+                </div>
+            </div>
         </div>
 
         <table class="parties-table">
@@ -333,8 +382,12 @@
             <div class="sig-col">
                 <h5>甲方（委託/招聘單位）</h5>
                 <p><strong>單位：</strong>Garena HCT 程式設計招聘網</p>
-                <div class="sig-image-box" style="color: #e61c24; font-weight: bold; font-size: 11px;">
-                    [ Garena HCT 線上合約章 ]
+                <!-- 嵌入 Garena Logo 的正式線上合約章 -->
+                <div class="company-seal-box">
+                    <img src="https://cdn-gop.garenanow.com/web/gop/style/images/garena-logo-red.png" alt="Garena Seal Logo">
+                    <div class="company-seal-text">
+                        GARENA HCT<br>線上電子簽署專用章
+                    </div>
                 </div>
                 <p><strong>日期：</strong><span class="pdfDateText">2026-08-09</span></p>
             </div>
@@ -362,7 +415,6 @@
 </div>
 
 <script>
-    // 預設日期時間處理
     const inputName = document.getElementById('inputName');
     const inputDateTime = document.getElementById('inputDateTime');
     const pdfName = document.getElementById('pdfName');
@@ -370,7 +422,6 @@
     const pdfDateTexts = document.querySelectorAll('.pdfDateText');
     const pdfFullTime = document.getElementById('pdfFullTime');
 
-    // 設定預設時間為當前時間
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
     inputDateTime.value = now.toISOString().slice(0,16);
@@ -393,7 +444,6 @@
     inputDateTime.addEventListener('change', updateCustomFields);
     updateCustomFields();
 
-    // Canvas 簽名 logic
     const canvas = document.getElementById('signaturePad');
     const ctx = canvas.getContext('2d');
     const btnClear = document.getElementById('btnClear');
@@ -454,7 +504,6 @@
         pdfSigBox.innerHTML = '<span style="color: #a0aec0; font-size: 11px;">(請於下方完成手寫簽名)</span>';
     });
 
-    // 匯出/下載 PDF 觸發 (觸發系統列印並儲存為 PDF)
     btnSubmit.addEventListener('click', () => {
         document.title = `Garena_HCT_保密協議_${inputName.value || '張永旭'}`;
         window.print();
